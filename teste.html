@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Teste Firebase</title>
+
+<script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-firestore-compat.js"></script>
+
+<script src="js/firebase-config.js"></script>
+
+<script>
+  window.onload = function() {
+    if(typeof firebase === "undefined") {
+      alert("Firebase NÃO está definido! Verifique os scripts e o caminho.");
+      return;
+    }
+    alert("Firebase está carregado e definido!");
+  }
+</script>
+
+</head>
+<body>
+  <h1>Teste Firebase</h1>
+</body>
+</html>

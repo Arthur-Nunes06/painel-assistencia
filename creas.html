@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard CREAS</title>
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fce4ec;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 80px auto;
+      background-color: white;
+      padding: 30px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #d81b60;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background-color: #ad1457;
+    }
+
+    #msg {
+      margin-top: 15px;
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Bem-vindo ao CREAS</h2>
+    <p id="userEmail">Carregando usuário...</p>
+
+    <h3>Cadastrar Atendimento</h3>
+    <form id="formAtendimento">
+      <label for="nomeUsuario">Nome do Usuário:</label>
+      <input type="text" id="nomeUsuario" required />
+
+      <label for="dataAtendimento">Data do Atendimento:</label>
+      <input type="date" id="dataAtendimento" required />
+
+      <label for="descricao">Descrição:</label>
+      <textarea id="descricao" rows="4" required></textarea>
+
+      <button type="submit">Salvar Atendimento</button>
+    </form>
+
+    <p id="msg"></p>
+
+    <button id="logoutBtn">Sair</button>
+  </div>
+
+  <script>
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      document.getElementById('userEmail').innerText = `Usuário logado: ${user.email}`;
+    });
+
+    document.getElementById('formAtendimento').addEventListener('submit', e => {
+      e.preventDefault();
+
+      const user = auth.currentUser;
+      if (!user) return alert("Usuário não logado.");
+
+      const nomeUsuario = document.getElementById('nomeUsuario').value.trim();
+      const dataAtendimento = document.getElementById('dataAtendimento').value;
+      const descricao = document.getElementById('descricao').value.trim();
+
+      if (!nomeUsuario || !dataAtendimento || !descricao) {
+        return alert("Preencha todos os campos.");
+      }
+
+      const atendimento = {
+        profissionalUID: user.uid,
+        nomeUsuario,
+        dataAtendimento,
+        descricao,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      db.collection('atendimentos_creas').add(atendimento)
+        .then(() => {
+          document.getElementById('msg').innerText = "Atendimento cadastrado com sucesso!";
+          document.getElementById('formAtendimento').reset();
+        })
+        .catch(error => {
+          document.getElementById('msg').innerText = "Erro ao cadastrar: " + error.message;
+        });
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      auth.signOut().then(() => {
+        window.location.href = "login.html";
+      });
+    });
+  </script>
+</body>
+</html>

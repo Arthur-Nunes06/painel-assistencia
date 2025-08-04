@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cadastro Profissional</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <h2>Cadastro Profissional</h2>
+  <label>Email:</label><br />
+  <input type="email" id="email" required /><br />
+  <label>Senha:</label><br />
+  <input type="password" id="senha" required /><br />
+  <label>Tipo:</label><br />
+  <select id="tipo" required>
+    <option value="">Selecione</option>
+    <option value="CRAS">CRAS</option>
+    <option value="CREAS">CREAS</option>
+  </select><br /><br />
+  <button id="btnCadastro">Cadastrar</button>
+  <p id="msg"></p>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyChT_LbedW9M1lsyK26HUCCDCcJc4hoQf4",
+      authDomain: "painelcras-4890c.firebaseapp.com",
+      databaseURL: "https://painelcras-4890c-default-rtdb.firebaseio.com",
+      projectId: "painelcras-4890c",
+      storageBucket: "painelcras-4890c.appspot.com",
+      messagingSenderId: "279841059682",
+      appId: "1:279841059682:web:be689ab69135f04cb4323b"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    document.getElementById('btnCadastro').addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const senha = document.getElementById('senha').value;
+      const tipo = document.getElementById('tipo').value;
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+
+      if (!email || !senha || !tipo) {
+        msg.textContent = 'Preencha todos os campos.';
+        return;
+      }
+
+      auth.createUserWithEmailAndPassword(email, senha)
+        .then(cred => {
+          const uid = cred.user.uid;
+          return db.collection('profissionais').doc(uid).set({ tipo });
+        })
+        .then(() => {
+          msg.textContent = 'Cadastro realizado com sucesso! Redirecionando...';
+          setTimeout(() => {
+            window.location.href = 'login.html';
+          }, 2000);
+        })
+        .catch(error => {
+          msg.textContent = 'Erro: ' + error.message;
+        });
+    });
+  </script>
+</body>
+</html>

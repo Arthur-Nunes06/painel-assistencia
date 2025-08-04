@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Relatórios - CREAS</title>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    input, select, button {
+      margin: 8px 0; padding: 8px; max-width: 300px; width: 100%;
+    }
+    #resultado { margin-top: 30px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 6px; }
+  </style>
+</head>
+<body>
+  <h1>📊 Relatórios - CREAS</h1>
+
+  <input type="text" id="busca" placeholder="Buscar por nome ou CPF">
+  <button onclick="buscar()">🔍 Buscar</button>
+
+  <h3>Filtros:</h3>
+  <select id="filtro" onchange="gerarRelatorio()">
+    <option value="">-- Selecione um relatório --</option>
+    <option value="quantitativo">Quantitativo total</option>
+    <option value="sexo">Por sexo</option>
+    <option value="idade">Por faixa etária</option>
+    <option value="processo">Com processo criminal</option>
+    <option value="doenca">Com doença</option>
+    <option value="deficiencia">Com deficiência</option>
+    <option value="foraCidade">Fora da cidade</option>
+    <option value="retornou">Retornou à cidade</option>
+    <option value="bolsa">Não recebe Bolsa Família</option>
+    <option value="cor">Por cor</option>
+    <option value="genero">Por gênero</option>
+  </select>
+
+  <div id="resultado"></div>
+
+  <script src="js/relatorios-creas.js"></script>
+</body>
+</html>

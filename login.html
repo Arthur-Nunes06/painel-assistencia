@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <h2>Login</h2>
+  <input type="email" id="email" placeholder="Email" /><br />
+  <input type="password" id="senha" placeholder="Senha" /><br />
+  <button id="btnLogin">Entrar</button>
+  <p id="msg"></p>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyChT_LbedW9M1lsyK26HUCCDCcJc4hoQf4",
+      authDomain: "painelcras-4890c.firebaseapp.com",
+      databaseURL: "https://painelcras-4890c-default-rtdb.firebaseio.com",
+      projectId: "painelcras-4890c",
+      storageBucket: "painelcras-4890c.appspot.com",
+      messagingSenderId: "279841059682",
+      appId: "1:279841059682:web:be689ab69135f04cb4323b"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    document.getElementById('btnLogin').addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const senha = document.getElementById('senha').value;
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+
+      if (!email || !senha) {
+        msg.textContent = 'Preencha todos os campos.';
+        return;
+      }
+
+      auth.signInWithEmailAndPassword(email, senha)
+        .then(cred => {
+          const uid = cred.user.uid;
+          return db.collection('profissionais').doc(uid).get();
+        })
+        .then(doc => {
+          if (!doc.exists) {
+            msg.textContent = 'Usuário não cadastrado como profissional.';
+            auth.signOut();
+            return;
+          }
+          const tipo = doc.data().tipo;
+          window.location.href = `dashboard.html?tipo=${tipo}`;
+        })
+        .catch(error => {
+          msg.textContent = 'Erro no login: ' + error.message;
+        });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lista de Atendimentos CRAS</title>
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e3f2fd;
+      margin: 0; padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 60px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    h2 {
+      margin-bottom: 10px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      font-size: 16px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background: #1565c0;
+      color: white;
+    }
+    button#logoutBtn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #1e88e5;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button#logoutBtn:hover {
+      background-color: #1565c0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Atendimentos CRAS</h2>
+    <input type="text" id="filtroNome" placeholder="Filtrar por nome do usuário..." />
+
+    <table id="tabelaAtendimentos">
+      <thead>
+        <tr>
+          <th>Nome do Usuário</th>
+          <th>Data do Atendimento</th>
+          <th>Descrição</th>
+          <th>Cadastrado em</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Linhas geradas dinamicamente -->
+      </tbody>
+    </table>
+
+    <button id="logoutBtn">Sair</button>
+  </div>
+
+  <script>
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let atendimentos = []; // Array para armazenar dados para filtro
+
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      carregarAtendimentos();
+    });
+
+    function carregarAtendimentos() {
+      db.collection('atendimentos_cras')
+        .orderBy('timestamp', 'desc')
+        .get()
+        .then(snapshot => {
+          atendimentos = [];
+          snapshot.forEach(doc => {
+            atendimentos.push({ id: doc.id, ...doc.data() });
+          });
+          mostrarTabela(atendimentos);
+        })
+        .catch(error => {
+          alert("Erro ao carregar atendimentos: " + error.message);
+        });
+    }
+
+    function mostrarTabela(lista) {
+      const tbody = document.querySelector('#tabelaAtendimentos tbody');
+      tbody.innerHTML = '';
+
+      if (lista.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4">Nenhum atendimento encontrado.</td></tr>';
+        return;
+      }
+
+      lista.forEach(item => {
+        const dataFormatada = item.dataAtendimento || '';
+        const criadoEm = item.timestamp ? item.timestamp.toDate().toLocaleString() : '';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.nomeUsuario}</td>
+          <td>${dataFormatada}</td>
+          <td>${item.descricao}</td>
+          <td>${criadoEm}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Filtro por nome
+    document.getElementById('filtroNome').addEventListener('input', e => {
+      const filtro = e.target.value.toLowerCase();
+      const filtrados = atendimentos.filter(item =>
+        item.nomeUsuario.toLowerCase().includes(filtro)
+      );
+      mostrarTabela(filtrados);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      auth.signOut().then(() => {
+        window.location.href = "login.html";
+      });
+    });
+  </script>
+</body>
+</html>
